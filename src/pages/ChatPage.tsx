@@ -3,8 +3,8 @@ import {
 	Button,
 	Input,
 	Spin,
-  Upload, 
-  message as antdMessage
+	Upload,
+	message as antdMessage,
 } from "antd";
 import {
 	CirclePause,
@@ -69,7 +69,7 @@ export default function ChatPage() {
 			const [
 					fileList,
 					setFileList,
-	] = useState<UploadFile[]> ([]);
+	] = useState<UploadFile[]>([]);
 
 			const abortControllerRef 	= useRef<AbortController | null>(null);
 
@@ -146,11 +146,11 @@ export default function ChatPage() {
 							},
 				];
 
-		  setMessages(
-			  chatKey,
-			  updatedHistory,
-		  );
-        setFileList([]);
+		setMessages(
+			chatKey,
+			updatedHistory,
+		);
+				setFileList([]);
 				setMessage("");
 				setLoading(
 						chatKey,
@@ -191,22 +191,23 @@ export default function ChatPage() {
 											currentChatSessionId = created.created.id;
 											createdChatSessionId = currentChatSessionId;
 								}
-                
-                const fileRefs: string[] = [];
-                
-                for (const file of attachedFiles) {
-                  const uploaded = await uploadFile(
-                    file,
-										selectedUser.id,
-										currentChatSessionId,
-										"session",
-										controller.signal,
-								);
-                
-                  fileRefs.push(`${uploaded.file_id}_${uploaded.file_name}`);}
 
-							  finalUserText = `<files>${fileRefs.join(",")}</files>${userText}`;
-      }
+								const fileRefs: string[] = [];
+
+								for (const file of attachedFiles) {
+											const uploaded = await uploadFile(
+														file,
+														selectedUser.id,
+														currentChatSessionId,
+														"session",
+														controller.signal,
+											);
+
+											fileRefs.push(`${uploaded.file_id}_${uploaded.file_name}`);
+								}
+
+								finalUserText = `<files>${fileRefs.join(",")}</files>${userText}`;
+							}
 
 							// CoSMIC rebuilds the LLM context from the full history, so send every
 							// persisted block followed by user-only current cycle.
@@ -222,9 +223,8 @@ export default function ChatPage() {
 							];
 
 							const chat_session_data = await sendMessage(
-                
-                currentChatSessionId ?? null,
-				        title,
+				currentChatSessionId ?? null,
+				title,
 								details,
 								controller.signal,
 							);
@@ -380,17 +380,17 @@ export default function ChatPage() {
 
 																										<div className="flex flex-col items-start gap-1">
 																												{msg.fileNames?.map((name, i) => (
-																													<div key={i} className="inline-flex items-center gap-1.5 bg-white border border-gray-200 rounded-lg px-2.5 py-1 text-xs text-gray-700 shadow-sm">
-                                                            <FileText size={12} />
-                                                            <span className="max-w-60 truncate">
-                                                              {name}
-                                                            </span>
-                                                          </div>
-                                                  ))}
+																														<div key={i} className="inline-flex items-center gap-1.5 bg-white border border-gray-200 rounded-lg px-2.5 py-1 text-xs text-gray-700 shadow-sm">
+																																<FileText size={12} />
+																																<span className="max-w-60 truncate">
+																																		{name}
+																																</span>
+																														</div>
+																												))}
 
-																										  <div className="mt-1 bg-[#0079FF] text-white px-4 py-2 rounded-2xl text-sm max-w-172">
-																													  {msg.content}
-																										  </div>
+																												<div className="mt-1 bg-[#0079FF] text-white px-4 py-2 rounded-2xl text-sm max-w-172">
+																														{msg.content}
+																												</div>
 																										</div>
 																								</div>
 
@@ -427,25 +427,27 @@ export default function ChatPage() {
 						</div>
 
 						<div className="mx-auto w-full max-w-3xl px-4 py-4">
-              {fileList.length > 0 && (
-                <div className="mb-2 flex flex-wrap gap-2">
-                  {fileList.map((file) => (
-                    <div key={file.uid} className="inline-flex items-center gap-2 bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-sm shadow-sm">
-                      <FileText size={14} className="text-gray-500" />
-                      <span className="max-w-60 truncate">{file.name}</span>
-                      <button
-                        type="button"
-                        className="cursor-pointer text-gray-400 hover:text-gray-700"
-                        onClick={() =>
-                          setFileList(fileList.filter((f) => f.uid !== file.uid))
-                      }
-                      aria-label={`Remove ${file.name}`}>
-                      <X size={14} />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
+								{fileList.length > 0 && (
+										<div className="mb-2 flex flex-wrap gap-2">
+												{fileList.map((file) => (
+														<div
+																key={file.uid}
+																className="inline-flex items-center gap-2 bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-sm shadow-sm"
+														>
+																<FileText size={14} className="text-gray-500" />
+																<span className="max-w-60 truncate">{file.name}</span>
+																<button
+																		type="button"
+																		className="cursor-pointer text-gray-400 hover:text-gray-700"
+																		onClick={() => setFileList(fileList.filter((f) => f.uid !== file.uid))}
+																		aria-label={`Remove ${file.name}`}
+																>
+																		<X size={14} />
+																</button>
+														</div>
+												))}
+										</div>
+								)}
 
 								<div className="bg-[#F0F5F9] rounded-2xl p-4 w-full max-w-3xl">
 										<TextArea
@@ -464,45 +466,46 @@ export default function ChatPage() {
 										/>
 
 										<div className="relative flex items-center mt-5">
-																						<Upload
-												multiple
-												maxCount={MAX_FILES}
-												showUploadList={false}
-												accept="application/pdf,.pdf"
-												fileList={fileList}
-												openFileDialogOnClick={!isLoading && fileList.length < MAX_FILES}
-												beforeUpload={(file, batch) => {
-													if (fileList.some((f) => f.name === file.name)) {
-														antdMessage.warning(`${file.name} is already attached`);
-														return Upload.LIST_IGNORE;
-													}
-													if (file.size > MAX_FILE_SIZE) {
-														antdMessage.error(`${file.name} is larger than 50MB`);
-														return Upload.LIST_IGNORE;
-													}
-													const position = fileList.length + batch.indexOf(file);
-													if (position >= MAX_FILES) {
-														if (position === MAX_FILES) {
-															antdMessage.warning(`You can only attach ${MAX_FILES} files`);
-														}
-														return Upload.LIST_IGNORE;
-													}
-													return false;
-												}}
-												onChange={({ fileList: newList }) => setFileList(newList)}
-											>
-												<button
-													type="button"
-													className={
-														fileList.length >= MAX_FILES
-															? "opacity-40 cursor-not-allowed"
-															: "cursor-pointer"
-													}
-													aria-label="Attach PDF files"
+												<Upload
+														multiple
+														maxCount={MAX_FILES}
+														showUploadList={false}
+														accept="application/pdf,.pdf"
+														fileList={fileList}
+														openFileDialogOnClick={!isLoading && fileList.length < MAX_FILES}
+														beforeUpload={(file, batch) => {
+																if (fileList.some((f) => f.name === file.name)) {
+																		antdMessage.warning(`${file.name} is already attached`);
+																		return Upload.LIST_IGNORE;
+																}
+																if (file.size > MAX_FILE_SIZE) {
+																		antdMessage.error(`${file.name} is larger than 50MB`);
+																		return Upload.LIST_IGNORE;
+																}
+																const position = fileList.length + batch.indexOf(file);
+																if (position >= MAX_FILES) {
+																		if (position === MAX_FILES) {
+																				antdMessage.warning(`You can only attach ${MAX_FILES} files`);
+																		}
+																		return Upload.LIST_IGNORE;
+																}
+																return false;
+														}}
+														onChange={({ fileList: newList }) => setFileList(newList)}
 												>
-													<Paperclip size={18} />
-												</button>
-											</Upload>
+														<button
+																type="button"
+																className={
+																		fileList.length >= MAX_FILES
+																				? "opacity-40 cursor-not-allowed"
+																				: "cursor-pointer"
+																}
+																aria-label="Attach PDF files"
+														>
+																<Paperclip size={18} />
+														</button>
+												</Upload>
+
 												<div className="absolute -right-2">
 														{isLoading ? (
 																<Button
