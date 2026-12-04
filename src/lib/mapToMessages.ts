@@ -1,8 +1,13 @@
 /// --- Core libraries --- ///
 import { v7 as uuidv7 } from "uuid";
 
+
 /// --- Type hints --- ///
-import type { ChatHistory, ChatMessage } from "../types/chats";
+import type {
+	ChatHistory,
+	ChatMessage,
+} from "../types/chats";
+
 
 export function mapToMessages(details: ChatHistory[]): ChatMessage[] {
   const messages: ChatMessage[] = [];
