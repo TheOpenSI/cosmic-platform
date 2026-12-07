@@ -1,3 +1,4 @@
+// Shared role constants (mirror `cosmic-db/cores/globals.py`)
 export const USER_ROLE = "user" as const;
 export const LLM_ROLE = "assistant" as const;
 
@@ -15,7 +16,7 @@ export type ChatMessage = {
 	role:		typeof USER_ROLE | typeof LLM_ROLE;
 	content:	string;
 	// Attached filename shown as a chip above the user bubble
-	fileNames?: string[];
+	fileNames?:	string[];
 };
 
 

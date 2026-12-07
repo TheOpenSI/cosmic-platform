@@ -6,6 +6,7 @@ import {
 	Upload,
 	message as antdMessage,
 } from "antd";
+import type { UploadFile } from "antd";
 import {
 	CirclePause,
 	Orbit,
@@ -14,7 +15,6 @@ import {
 	Send,
 	X,
 } from "lucide-react";
-import type { UploadFile } from "antd";
 import { v7 as uuidv7 } from "uuid";
 import { BsPersonFill } from "react-icons/bs";
 import dayjs from "dayjs";
@@ -150,8 +150,8 @@ export default function ChatPage() {
 			chatKey,
 			updatedHistory,
 		);
-				setFileList([]);
 				setMessage("");
+				setFileList([]);
 				setLoading(
 						chatKey,
 						true,
@@ -193,7 +193,6 @@ export default function ChatPage() {
 								}
 
 								const fileRefs: string[] = [];
-
 								for (const file of attachedFiles) {
 											const uploaded = await uploadFile(
 														file,
@@ -202,7 +201,6 @@ export default function ChatPage() {
 														"session",
 														controller.signal,
 											);
-
 											fileRefs.push(`${uploaded.file_id}_${uploaded.file_name}`);
 								}
 
@@ -381,10 +379,8 @@ export default function ChatPage() {
 																										<div className="flex flex-col items-start gap-1">
 																												{msg.fileNames?.map((name, i) => (
 																														<div key={i} className="inline-flex items-center gap-1.5 bg-white border border-gray-200 rounded-lg px-2.5 py-1 text-xs text-gray-700 shadow-sm">
-																																<FileText size={12} />
-																																<span className="max-w-60 truncate">
-																																		{name}
-																																</span>
+																																<FileText  size={12} />
+																																<span className="max-w-60 truncate">{name}</span>
 																														</div>
 																												))}
 
@@ -430,19 +426,16 @@ export default function ChatPage() {
 								{fileList.length > 0 && (
 										<div className="mb-2 flex flex-wrap gap-2">
 												{fileList.map((file) => (
-														<div
-																key={file.uid}
-																className="inline-flex items-center gap-2 bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-sm shadow-sm"
-														>
+														<div key={file.uid} className="inline-flex items-center gap-2 bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-sm shadow-sm">
 																<FileText size={14} className="text-gray-500" />
 																<span className="max-w-60 truncate">{file.name}</span>
 																<button
-																		type="button"
-																		className="cursor-pointer text-gray-400 hover:text-gray-700"
-																		onClick={() => setFileList(fileList.filter((f) => f.uid !== file.uid))}
-																		aria-label={`Remove ${file.name}`}
+																				type="button"
+																				className="cursor-pointer text-gray-400 hover:text-gray-700"
+																				onClick={() => setFileList(fileList.filter((f) => f.uid !== file.uid))}
+																				aria-label={`Remove ${file.name}`}
 																>
-																		<X size={14} />
+																				<X size={14} />
 																</button>
 														</div>
 												))}
