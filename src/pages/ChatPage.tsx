@@ -3,7 +3,10 @@ import {
 	Button,
 	Input,
 	Spin,
+	Upload,
+	message as antdMessage,
 } from "antd";
+import type { UploadFile } from "antd";
 import {
 	CirclePause,
 	Orbit,
@@ -55,6 +58,8 @@ import { useUserStore } from "../stores/UserStore";
 
 
 const { TextArea } = Input;
+const MAX_FILES = 5;
+const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
 
 export default function ChatPage() {
 			const [
@@ -62,11 +67,10 @@ export default function ChatPage() {
 					setMessage,
 			] = useState("");
 			const [
-					pendingFile,
-					setPendingFile,
-	] = useState<File | null>(null);
+					fileList,
+					setFileList,
+	] = useState<UploadFile[]>([]);
 
-			const fileInputRef			= useRef<HTMLInputElement | null>(null);
 			const abortControllerRef 	= useRef<AbortController | null>(null);
 
 			const { chatSessionId }	= useParams();
@@ -127,7 +131,7 @@ export default function ChatPage() {
 				if (!message.trim()) return;
 
 				const userText 		= message.trim();
-				const attachedFile 	= pendingFile;
+				const attachedFiles = fileList.map((f) => f.originFileObj as File);
 
 				const controller 			= new AbortController();
 				abortControllerRef.current 	= controller;
@@ -138,7 +142,7 @@ export default function ChatPage() {
 								id: uuidv7(),
 								role: "user",
 								content: userText,
-								fileName: attachedFile?.name,
+								fileNames: attachedFiles.map((f) => f.name),
 							},
 				];
 
@@ -147,6 +151,7 @@ export default function ChatPage() {
 			updatedHistory,
 		);
 				setMessage("");
+				setFileList([]);
 				setLoading(
 						chatKey,
 						true,
@@ -175,7 +180,7 @@ export default function ChatPage() {
 
 							// If a file is attached, upload it to session memory first, then prepend a
 							// <files> reference so the backend embeds/retrieves it for this session.
-							if (attachedFile && selectedUser?.id) {
+							if (attachedFiles.length > 0 && selectedUser?.id) {
 									// A session must exist before the file can be uploaded against it, so a
 									// brand-new chat is pre-created with an empty `details` list.
 								if (!currentChatSessionId) {
@@ -187,16 +192,19 @@ export default function ChatPage() {
 											createdChatSessionId = currentChatSessionId;
 								}
 
-								const uploaded = await uploadFile(
-											attachedFile,
-											selectedUser.id,
-											currentChatSessionId,
-											"session",
-											controller.signal,
-								);
+								const fileRefs: string[] = [];
+								for (const file of attachedFiles) {
+											const uploaded = await uploadFile(
+														file,
+														selectedUser.id,
+														currentChatSessionId,
+														"session",
+														controller.signal,
+											);
+											fileRefs.push(`${uploaded.file_id}_${uploaded.file_name}`);
+								}
 
-								finalUserText = `<files>${uploaded.file_id}_${uploaded.file_name}</files>${userText}`;
-								setPendingFile(null);
+								finalUserText = `<files>${fileRefs.join(",")}</files>${userText}`;
 							}
 
 							// CoSMIC rebuilds the LLM context from the full history, so send every
@@ -369,14 +377,12 @@ export default function ChatPage() {
 																										</div>
 
 																										<div className="flex flex-col items-start gap-1">
-																												{msg.fileName && (
-																														<div className="inline-flex items-center gap-1.5 bg-white border border-gray-200 rounded-lg px-2.5 py-1 text-xs text-gray-700 shadow-sm">
+																												{msg.fileNames?.map((name, i) => (
+																														<div key={i} className="inline-flex items-center gap-1.5 bg-white border border-gray-200 rounded-lg px-2.5 py-1 text-xs text-gray-700 shadow-sm">
 																																<FileText  size={12} />
-																																<span className="max-w-60 truncate">
-																																		{msg.fileName}
-																																</span>
+																																<span className="max-w-60 truncate">{name}</span>
 																														</div>
-																												)}
+																												))}
 
 																												<div className="mt-1 bg-[#0079FF] text-white px-4 py-2 rounded-2xl text-sm max-w-172">
 																														{msg.content}
@@ -417,17 +423,22 @@ export default function ChatPage() {
 						</div>
 
 						<div className="mx-auto w-full max-w-3xl px-4 py-4">
-								{pendingFile && (
-										<div className="mb-2 inline-flex items-center gap-2 bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-sm shadow-sm">
-												<span className="max-w-72 truncate">{pendingFile.name}</span>
-												<button
-														type="button"
-														className="cursor-pointer text-gray-400 hover:text-gray-700"
-														onClick={() => setPendingFile(null)}
-														aria-label="Remove file"
-												>
-														<X size={14} />
-												</button>
+								{fileList.length > 0 && (
+										<div className="mb-2 flex flex-wrap gap-2">
+												{fileList.map((file) => (
+														<div key={file.uid} className="inline-flex items-center gap-2 bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-sm shadow-sm">
+																<FileText size={14} className="text-gray-500" />
+																<span className="max-w-60 truncate">{file.name}</span>
+																<button
+																				type="button"
+																				className="cursor-pointer text-gray-400 hover:text-gray-700"
+																				onClick={() => setFileList(fileList.filter((f) => f.uid !== file.uid))}
+																				aria-label={`Remove ${file.name}`}
+																>
+																				<X size={14} />
+																</button>
+														</div>
+												))}
 										</div>
 								)}
 
@@ -448,26 +459,45 @@ export default function ChatPage() {
 										/>
 
 										<div className="relative flex items-center mt-5">
-												<input
-														ref={fileInputRef}
-														type="file"
+												<Upload
+														multiple
+														maxCount={MAX_FILES}
+														showUploadList={false}
 														accept="application/pdf,.pdf"
-														className="hidden"
-														onChange={(e) => {
-																const file = e.target.files?.[0];
-																if (file) setPendingFile(file);
-																e.target.value = "";
+														fileList={fileList}
+														openFileDialogOnClick={!isLoading && fileList.length < MAX_FILES}
+														beforeUpload={(file, batch) => {
+																if (fileList.some((f) => f.name === file.name)) {
+																		antdMessage.warning(`${file.name} is already attached`);
+																		return Upload.LIST_IGNORE;
+																}
+																if (file.size > MAX_FILE_SIZE) {
+																		antdMessage.error(`${file.name} is larger than 50MB`);
+																		return Upload.LIST_IGNORE;
+																}
+																const position = fileList.length + batch.indexOf(file);
+																if (position >= MAX_FILES) {
+																		if (position === MAX_FILES) {
+																				antdMessage.warning(`You can only attach ${MAX_FILES} files`);
+																		}
+																		return Upload.LIST_IGNORE;
+																}
+																return false;
 														}}
-												/>
-
-												<button
-														type="button"
-														className="cursor-pointer"
-														onClick={() => fileInputRef.current?.click()}
-														aria-label="Attach a PDF file"
+														onChange={({ fileList: newList }) => setFileList(newList)}
 												>
-														<Paperclip size={18} />
-												</button>
+														<button
+																type="button"
+																className={
+																		fileList.length >= MAX_FILES
+																				? "opacity-40 cursor-not-allowed"
+																				: "cursor-pointer"
+																}
+																aria-label="Attach PDF files"
+														>
+																<Paperclip size={18} />
+														</button>
+												</Upload>
 
 												<div className="absolute -right-2">
 														{isLoading ? (

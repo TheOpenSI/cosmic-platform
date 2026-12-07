@@ -17,12 +17,13 @@ export function mapToMessages(details: ChatHistory[]): ChatMessage[] {
 		if (item.user_query) {
 			const match = item.user_query.match(/^<files>(.*?)<\/files>([\s\S]*)$/);
 			let content = item.user_query;
-			let fileName: string | undefined;
+			let fileNames: string[] = [];
 
 			if (match) {
-				const ref = match[1].split(",")[0] ?? "";
-				const underscore = ref.indexOf("_");
-				fileName = underscore > -1 ? ref.slice(underscore + 1) : ref;
+				fileNames = match[1].split(",").map((ref) => {
+					const underscore = ref.indexOf("_");
+					return underscore > -1 ? ref.slice(underscore + 1) : ref;
+				});
 				content = match[2];
 			}
 
@@ -30,7 +31,7 @@ export function mapToMessages(details: ChatHistory[]): ChatMessage[] {
 				id: uuidv7(),
 				role: "user",
 				content,
-				fileName,
+				fileNames,
 			});
 		}
 

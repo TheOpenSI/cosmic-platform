@@ -16,7 +16,7 @@ export type ChatMessage = {
 	role:		typeof USER_ROLE | typeof LLM_ROLE;
 	content:	string;
 	// Attached filename shown as a chip above the user bubble
-	fileName?:	string;
+	fileNames?:	string[];
 };
 
 
