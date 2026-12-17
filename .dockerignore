@@ -5,7 +5,7 @@ examples/
 .dockerignore
 .gitattributes
 .gitignore
-CONTRIBUTING
+CONTRIBUTING.md
 *.md*
 !LICENSE
 *compose.yaml*
