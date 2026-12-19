@@ -4,7 +4,7 @@
 cosmic-platform/
 ├── bins/                       # Helper scripts
 ├── docker/                     # Containerization resources and orchestration files
-│   └── dockerfiles/            # Dockerfile for each service defined in Docker Compose file
+│   └── react/                  # React Dockerfile
 ├── examples/                   # Template files and default values for rapid environment setup
 │   └── cosmic_cfg.example.env  # Example environment variable file
 ├── public/                     # Static assets served directly by Vite
