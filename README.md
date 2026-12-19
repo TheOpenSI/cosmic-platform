@@ -3,7 +3,7 @@
 ```md
 cosmic-platform/
 ├── docker/                     # Containerization resources and orchestration files
-│   └── dockerfiles/            # Dockerfile for each service defined in Docker Compose file
+│   └── react/                  # React Dockerfile
 ├── public/                     # Static assets served directly by Vite
 ├── src/                        # Application source code
 │   ├── api/                    # API integration layer and fetch utilities

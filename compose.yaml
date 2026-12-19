@@ -7,7 +7,7 @@ services:
     restart: unless-stopped
     build:
       context: ./
-      dockerfile: ./docker/dockerfiles/react.Dockerfile
+      dockerfile: ./docker/react/react.Dockerfile
     # NOTE:
     # Live mounting for auto reload on dev only. Remove it and the
     # corresponding top-level volume on prod.
