@@ -2,8 +2,11 @@
 
 ```md
 cosmic-platform/
+├── bins/                       # Helper scripts
 ├── docker/                     # Containerization resources and orchestration files
 │   └── react/                  # React Dockerfile
+├── examples/                   # Template files and default values for rapid environment setup
+│   └── cosmic_cfg.example.env  # Example environment variable file
 ├── public/                     # Static assets served directly by Vite
 ├── src/                        # Application source code
 │   ├── api/                    # API integration layer and fetch utilities
@@ -20,7 +23,6 @@ cosmic-platform/
 │   ├── index.css               # Global styles
 │   └── main.tsx                # Application entry point
 ├── .dockerignore               # Files excluded from Docker builds
-├── .env_example                # Example environment variable file
 ├── .gitattributes              # Git configuration for path attributes
 ├── .gitignore                  # Files excluded from version control
 ├── compose.yaml                # Docker Compose specification for service orchestration
@@ -87,18 +89,29 @@ Set-Location cosmic-platform\
 
 ## Docker Configuration
 
-Create a `.env` file in the project root directory by copying the example file:
+Create a `cosmic_cfg.env` file in the project root directory by running the setup script:
 
 ```bash
 # Linux/MacOS
-cp ./.env_example ./env
+./bins/setup.sh
 ```
 ```ps1
 # Windows
-Copy-Item -Path .\.env_example -Destination .\.env
+.\bins\setup.ps1
 ```
 
-Then, edit `.env` and set the URLs to match your running backend microservices. For example:
+Alternatively, copy the example file manually:
+
+```bash
+# Linux/MacOS
+cp ./examples/cosmic_cfg.example.env ./cosmic_cfg.env
+```
+```ps1
+# Windows
+Copy-Item -Path .\examples\cosmic_cfg.example.env -Destination .\cosmic_cfg.env
+```
+
+Then, edit `cosmic_cfg.env` and set the URLs to match your running backend microservices. For example:
 
 ```bash
 # Linux/MacOS
@@ -116,22 +129,35 @@ VITE_BFF_URL="http://localhost:8081"            # For cosmic-auth
 ## Native Configuration
 
 > [!TIP]
-> The `.env` file approach is recommended as it keeps your configuration
+> The `cosmic_cfg.env` file approach is recommended as it keeps your configuration
 > organised and prevents accidentally committing secrets to version control.
-> Make sure to add `.env` to your `.gitignore` file.
+> Make sure to add `cosmic_cfg.env` to your `.gitignore` file.
 
-### **Option 1: Create a `.env` file in the project root directory**
+### **Option 1: Create a `cosmic_cfg.env` file in the project root directory**
+
+Run the setup script to create `cosmic_cfg.env` from `examples/cosmic_cfg.example.env`:
 
 ```bash
 # Linux/MacOS
-cp ./.env_example ./env
+./bins/setup.sh
 ```
 ```ps1
 # Windows
-Copy-Item -Path .\.env_example -Destination .\.env
+.\bins\setup.ps1
 ```
 
-Then, edit `.env` and set the URLs to match your running backend services. For example:
+Alternatively, copy the example file manually:
+
+```bash
+# Linux/MacOS
+cp ./examples/cosmic_cfg.example.env ./cosmic_cfg.env
+```
+```ps1
+# Windows
+Copy-Item -Path .\examples\cosmic_cfg.example.env -Destination .\cosmic_cfg.env
+```
+
+Then, edit `cosmic_cfg.env` and set the URLs to match your running backend services. For example:
 
 ```bash
 # Linux/MacOS
