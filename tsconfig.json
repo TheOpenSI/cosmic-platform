@@ -1,5 +1,6 @@
 {
   "files": [],
+  "exclude": ["commitlint.config.ts"],
   "references": [
     { "path": "./tsconfig.app.json" },
     { "path": "./tsconfig.node.json" }
