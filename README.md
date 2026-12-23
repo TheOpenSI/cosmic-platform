@@ -1,9 +1,12 @@
 <h1 align="center">Directory Hierarchy</h1>
 
 ```md
-CoSMIC_UI/
+cosmic-platform/
+├── bins/                       # Helper scripts
 ├── docker/                     # Containerization resources and orchestration files
-│   └── dockerfiles/            # Dockerfile for each service defined in Docker Compose file
+│   └── react/                  # React Dockerfile
+├── examples/                   # Template files and default values for rapid environment setup
+│   └── cosmic_cfg.example.env  # Example environment variable file
 ├── public/                     # Static assets served directly by Vite
 ├── src/                        # Application source code
 │   ├── api/                    # API integration layer and fetch utilities
@@ -20,7 +23,6 @@ CoSMIC_UI/
 │   ├── index.css               # Global styles
 │   └── main.tsx                # Application entry point
 ├── .dockerignore               # Files excluded from Docker builds
-├── .env_example                # Example environment variable file
 ├── .gitattributes              # Git configuration for path attributes
 ├── .gitignore                  # Files excluded from version control
 ├── compose.yaml                # Docker Compose specification for service orchestration
@@ -44,7 +46,7 @@ Before setting up, ensure you have the appropriate tools installed depending on 
 
 > [!NOTE]
 > The rest of this guide covers **Purpose 1**. For **Purpose 2**, refer to the
-> setup instructions in [CoSMIC_Docker repository](https://github.com/TheOpenSI/CoSMIC_Docker)
+> setup instructions in [cosmic-docker repository](https://github.com/TheOpenSI/cosmic-docker)
 
 1. **Module-only**: you are working on this part of the project in isolation (e.g., only CoSMIC FE).
 2. **Full-stack**: you need an end-to-end test run across all services (Front-end &rarr; Back-end &rarr; CoSMIC).
@@ -62,24 +64,24 @@ Then, start by cloning the repository using your preferred method:
 
 ```bash
 # Linux/MacOS
-git clone https://github.com/TheOpenSI/CoSMIC_UI.git    # Using HTTPS (recommended for most users)
-git clone git@github.com:TheOpenSI/CoSMIC_UI.git        # Using SSH (recommended if you've SSH keys configured)
+git clone https://github.com/TheOpenSI/cosmic-platform.git    # Using HTTPS (recommended for most users)
+git clone git@github.com:TheOpenSI/cosmic-platform.git        # Using SSH (recommended if you've SSH keys configured)
 ```
 ```ps1
 # Windows
-git clone https://github.com/TheOpenSI/CoSMIC_UI.git    # Using HTTPS (recommended for most users)
-git clone git@github.com:TheOpenSI/CoSMIC_UI.git        # Using SSH (recommended if you've SSH keys configured)
+git clone https://github.com/TheOpenSI/cosmic-platform.git    # Using HTTPS (recommended for most users)
+git clone git@github.com:TheOpenSI/cosmic-platform.git        # Using SSH (recommended if you've SSH keys configured)
 ```
 
 Once cloned, navigate to the project root directory:
 
 ```bash
 # Linux/MacOS
-cd CoSMIC_UI/
+cd cosmic-platform/
 ```
 ```ps1
 # Windows
-Set-Location CoSMIC_UI\
+Set-Location cosmic-platform\
 ```
 
 ---
@@ -87,59 +89,87 @@ Set-Location CoSMIC_UI\
 
 ## Docker Configuration
 
-Create a `.env` file in the project root directory by copying the example file:
+Create a `cosmic_cfg.env` file in the project root directory by running the setup script:
 
 ```bash
 # Linux/MacOS
-cp ./env_example ./env
+./bins/setup.sh
 ```
 ```ps1
 # Windows
-Copy-Item -Path .\.env_example -Destination .\.env
+.\bins\setup.ps1
 ```
 
-Then, edit `.env` and set the URLs to match your running backend microservices. For example:
+Alternatively, copy the example file manually:
 
 ```bash
 # Linux/MacOS
-VITE_API_BASE_URL="http://localhost:3000"     # For CoSMIC
-VITE_API_DATABASE_URL="http://localhost:8000" # For COSMIC-DB
+cp ./examples/cosmic_cfg.example.env ./cosmic_cfg.env
 ```
 ```ps1
 # Windows
-VITE_API_BASE_URL="http://localhost:3000"     # For CoSMIC
-VITE_API_DATABASE_URL="http://localhost:8000" # For COSMIC-DB
+Copy-Item -Path .\examples\cosmic_cfg.example.env -Destination .\cosmic_cfg.env
+```
+
+Then, edit `cosmic_cfg.env` and set the URLs to match your running backend microservices. For example:
+
+```bash
+# Linux/MacOS
+VITE_API_BASE_URL="http://localhost:3000"       # For cosmic-core
+VITE_API_DATABASE_URL="http://localhost:8000"   # For cosmic-db
+VITE_BFF_URL="http://localhost:8081"            # For cosmic-auth
+```
+```ps1
+# Windows
+VITE_API_BASE_URL="http://localhost:3000"       # For cosmic-core
+VITE_API_DATABASE_URL="http://localhost:8000"   # For cosmic-db
+VITE_BFF_URL="http://localhost:8081"            # For cosmic-auth
 ```
 
 ## Native Configuration
 
 > [!TIP]
-> The `.env` file approach is recommended as it keeps your configuration
+> The `cosmic_cfg.env` file approach is recommended as it keeps your configuration
 > organised and prevents accidentally committing secrets to version control.
-> Make sure to add `.env` to your `.gitignore` file.
+> Make sure to add `cosmic_cfg.env` to your `.gitignore` file.
 
-### **Option 1: Create a `.env` file in the project root directory**
+### **Option 1: Create a `cosmic_cfg.env` file in the project root directory**
 
-```bash
-# Linux/MacOS
-cp ./env_example ./env
-```
-```ps1
-# Windows
-Copy-Item -Path .\.env_example -Destination .\.env
-```
-
-Then, edit `.env` and set the URLs to match your running backend services. For example:
+Run the setup script to create `cosmic_cfg.env` from `examples/cosmic_cfg.example.env`:
 
 ```bash
 # Linux/MacOS
-VITE_API_BASE_URL="http://localhost:3000"     # For CoSMIC
-VITE_API_DATABASE_URL="http://localhost:8000" # For COSMIC-DB
+./bins/setup.sh
 ```
 ```ps1
 # Windows
-VITE_API_BASE_URL="http://localhost:3000"     # For CoSMIC
-VITE_API_DATABASE_URL="http://localhost:8000" # For COSMIC-DB
+.\bins\setup.ps1
+```
+
+Alternatively, copy the example file manually:
+
+```bash
+# Linux/MacOS
+cp ./examples/cosmic_cfg.example.env ./cosmic_cfg.env
+```
+```ps1
+# Windows
+Copy-Item -Path .\examples\cosmic_cfg.example.env -Destination .\cosmic_cfg.env
+```
+
+Then, edit `cosmic_cfg.env` and set the URLs to match your running backend services. For example:
+
+```bash
+# Linux/MacOS
+VITE_API_BASE_URL="http://localhost:3000"       # For cosmic-core
+VITE_API_DATABASE_URL="http://localhost:8000"   # For cosmic-db
+VITE_BFF_URL="http://localhost:8081"            # For cosmic-auth
+```
+```ps1
+# Windows
+VITE_API_BASE_URL="http://localhost:3000"       # For cosmic-core
+VITE_API_DATABASE_URL="http://localhost:8000"   # For cosmic-db
+VITE_BFF_URL="http://localhost:8081"            # For cosmic-auth
 ```
 
 ### **Option 2: Set environment variables directly in your shell**
@@ -148,13 +178,15 @@ Alternatively, export variables directly before running the application:
 
 ```bash
 # Linux/MacOS
-export VITE_API_BASE_URL="http://localhost:3000"     # For CoSMIC
-export VITE_API_DATABASE_URL="http://localhost:8000" # For COSMIC-DB
+export VITE_API_BASE_URL="http://localhost:3000"        # For cosmic-core
+export VITE_API_DATABASE_URL="http://localhost:8000"    # For cosmic-db
+export VITE_BFF_URL="http://localhost:8081"             # For cosmic-auth
 ```
 ```ps1
 # Windows
-$env:VITE_API_BASE_URL="http://localhost:3000"     # For CoSMIC
-$env:VITE_API_DATABASE_URL="http://localhost:8000" # For COSMIC-DB
+$env:VITE_API_BASE_URL="http://localhost:3000"          # For cosmic-core
+$env:VITE_API_DATABASE_URL="http://localhost:8000"      # For cosmic-db
+$env:VITE_BFF_URL="http://localhost:8081"               # For cosmic-auth
 ```
 
 ---
@@ -162,7 +194,7 @@ $env:VITE_API_DATABASE_URL="http://localhost:8000" # For COSMIC-DB
 
 > [!IMPORTANT]
 > Our frontend has environment variables that specify the connection to both of
-> the backend microservices ([COSMIC-DB](https://github.com/TheOpenSI/COSMIC-DB/tree/dev) & [CoSMIC](https://github.com/TheOpenSI/CoSMIC/tree/Development)).
+> the backend microservices ([cosmic-db](https://github.com/TheOpenSI/cosmic-db/tree/dev) & [cosmic-core](https://github.com/TheOpenSI/cosmic-core/tree/Development)).
 > Understanding this structure will help you prepare the environment correctly.
 
 > [!TIP]
@@ -248,3 +280,10 @@ yarn dev
 You can now verify the frontend is running correctly:
 
 1. **React**: [localhost:5173](http://localhost:5173)
+
+---
+# Conventions
+
+This repository follows the shared [EditorConfig conventions](docs/conventions/EDITORCONFIG.md). See the [live documentation](https://github.com/TheOpenSI/cosmic-docs/blob/main/docs/06-development/editorconfig.md) for the rules and editor setup.
+
+This repository also follows the shared [Git commit conventions](docs/conventions/GIT.md) for commit messages.

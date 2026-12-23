@@ -4,89 +4,80 @@ import { create } from "zustand";
 
 /// --- Type hints --- ///
 import type { User } from "../types/users";
-import type { Role } from "../types/roles";
+import type { AuthUser } from "../api/auth";
 
 
 /// --- Internal libraries --- ///
 import { getAllUsers } from "../api/users";
-import { getAllRoles } from "../api/roles";
+import { hasAdminAccess } from "../lib/authorisation";
 
+
+// editorconfig-checker-disable
+/**
+ * Build the minimum user shape required by the chat/dashboard views when the
+ * full Users list is intentionally not fetched (regular `user` role).
+ */
+// editorconfig-checker-enable
+function userFromAuth(me: AuthUser): User | null {
+	if (!me.user_id) return null;
+
+	return {
+		id: me.user_id,
+		name: me.name ?? me.email ?? "User",
+		email: me.email ?? "",
+		role_id: "",
+		create_on: "",
+	};
+}
 
 
 type UserStore = {
-    users: User[];
-    roles: Role[];
-    selectedUser: User | null;
-    selectedUserRole: string | null;
-    error: string | null;
-    fetchUsers: () => Promise<void>;
-    setSelectedUser: (user: User) => void;
+	users: User[];
+	selectedUser: User | null;
+	error: string | null;
+	fetchUsers: (me: AuthUser) => Promise<void>;
+	setSelectedUser: (user: User) => void;
 };
 
+
 export const useUserStore = create<UserStore>(
-    (
-        set,
-        get
-    ) => ({
-        users: [],
-        roles: [],
-        selectedUser: null,
-        selectedUserRole: null,
-        error: null,
+	(set) => ({
+		users: [],
+		selectedUser: null,
+		error: null,
 
-        // NOTE:
-        // We create requests to 'Users API' & 'Roles API' endpoint here
-        fetchUsers: async () => {
-            set({
-                error: null
-            });
+		// NOTE:
+		// A regular `user` only needs their own identity, so the admin-only
+		// Users API is never called for that role. Admins additionally load the
+		// full list so they can inspect other users later on.
+		fetchUsers: async (me: AuthUser) => {
+			set({ error: null });
 
-            try {
-                const [
-                    userResponse,
-                    roleResponse
-                ] = await Promise.all([
-                    getAllUsers(),
-                    getAllRoles()
-                ]);
+			try {
+				if (!hasAdminAccess(me.roles)) {
+					set({
+						users: [],
+						selectedUser: userFromAuth(me),
+					});
+					return;
+				}
 
-                // NOTE:
-                // This might looks complex because of the tenary syntax (most
-                // JS/TS code I know prefers to style it this way), but it just
-                // to ensure we grab the first user's information, particulary
-                // he/she role name so that we can perform further logic.
-                //
-                // However, when we start implementing AuthN and AuthZ, this
-                // logic will need to be updated to grab data from logged user
-                // based on a certain "thing" (e.g., cookie, session, etc)
-                const firstUserData: User | null = userResponse.result[0] ?? null;
-                const firstUserRole: string | null = firstUserData
-                    ? (roleResponse.result.find((role) => role.id === firstUserData.role_id)?.name ?? null)
-                    : null;
+				const userResponse = await getAllUsers();
+				const users = userResponse.result;
+				const selected = users.find((u) => u.id === me.user_id)
+					?? userFromAuth(me);
 
-                set({
-                    users: userResponse.result,
-                    selectedUser: firstUserData,
-                    selectedUserRole: firstUserRole
-                });
+				set({
+					users,
+					selectedUser: selected,
+				});
 
-            } catch (err) {
-                set({
-                    error: `Failed to fetch users ${err}`
-                });
-            }
-        },
-        // NOTE:
-        // We put user data into React `useState()` (similar concepts with FastAPI
-        // `State()`) after fetching from both APIs here
-        setSelectedUser: (user: User) => {
-            const { roles }: UserStore = get();
-            const role: string | null = (roles.find((role) => role.id === user.role_id)?.name ?? null);
-
-            set({
-                selectedUser: user,
-                selectedUserRole: role
-            })
-        },
-    })
+			} catch (err) {
+				set({
+					error: `Failed to fetch users ${err}`
+				});
+			}
+		},
+		setSelectedUser: (user) => set({ selectedUser: user }),
+	})
 );
