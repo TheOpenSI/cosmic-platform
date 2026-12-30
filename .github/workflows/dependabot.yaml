@@ -1,0 +1,38 @@
+name: Dependabot Auto-merge
+
+on:
+  pull_request_target:
+    types: [opened, reopened]
+
+permissions:
+  contents: write
+  pull-requests: write
+  vulnerability-alerts: read
+
+jobs:
+  auto-merge:
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.base.ref == 'main'
+    steps:
+      - name: Fetch Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@v3
+      - name: Enable auto-merge for critical security updates
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          DEPENDENCY_NAMES: ${{ steps.metadata.outputs.dependency-names }}
+        run: |
+          dependencies=",${DEPENDENCY_NAMES// /},"
+          dependencies="${dependencies,,}"
+          critical=false
+          while IFS=$'\t' read -r dependency severity; do
+            dependency="${dependency,,}"
+            if [ "$severity" = "critical" ] && [[ "$dependencies" == *",${dependency},"* ]]; then
+              critical=true
+              break
+            fi
+          done < <(gh api --paginate "repos/${GITHUB_REPOSITORY}/dependabot/alerts?state=open&per_page=100" --jq '.[] | [.dependency.package.name, .security_advisory.severity] | @tsv')
+          if [ "$critical" = true ]; then
+            gh pr merge --auto --rebase "$PR_URL"
+          fi
