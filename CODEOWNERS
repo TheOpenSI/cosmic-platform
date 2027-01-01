@@ -1,0 +1,38 @@
+# This is a comment.
+# Each line is a file pattern followed by one or more owners.
+
+# These owners will be the default owners for everything in
+# the repo. Unless a later match takes precedence,
+# @carlosclaiton, @FaceWithDark, and @manilesrun will be
+# requested for review when someone opens a pull request.
+* @carlosclaiton @FaceWithDark @manilesrun
+
+# Order is important; the last matching pattern takes the most
+# precedence. When someone opens a pull request that only
+# modifies workflow files, only @FaceWithDark and @carlosclaiton
+# and not the default owner(s) will be requested for a review.
+
+# @FaceWithDark and @carlosclaiton own any files in the .github
+# directory at the root of the repository and any of its
+# subdirectories.
+/.github/ @FaceWithDark @carlosclaiton
+
+# @FaceWithDark and @carlosclaiton own any files in the docs
+# directory at the root of the repository and any of its
+# subdirectories.
+/docs/ @FaceWithDark @carlosclaiton
+
+# @FaceWithDark owns any files in the bins directory at the
+# root of the repository and any of its subdirectories.
+/bins/ @FaceWithDark
+
+# @manilesrun owns any files in the src directory at the root
+# of the repository and any of its subdirectories.
+/src/ @manilesrun
+
+# @FaceWithDark owns any files in the docker directory at the
+# root of the repository and any of its subdirectories.
+/docker/ @FaceWithDark
+
+# @FaceWithDark owns the root compose.yaml file.
+/compose.yaml @FaceWithDark
